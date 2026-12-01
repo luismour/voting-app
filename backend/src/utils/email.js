@@ -20,21 +20,98 @@ async function enviarTokenEmail(destinatario, nome, token, userId) {
   const safeName = escapeHtml(nome);
   const safeToken = escapeHtml(token);
   const safeId = escapeHtml(userId);
+  const safeFromName = escapeHtml(MAIL_FROM_NAME);
 
   const html = `
-    <div style="font-family: Arial, sans-serif; padding: 20px; border: 1px solid #e2e8f0; max-width: 600px; background-color: #ffffff;">
-        <h2 style="color: #002d62;">Assembleia Regional</h2>
-        <p>Ol\u00e1, <b>${safeName}</b>!</p>
-        <p>Seu c\u00f3digo de acesso para a vota\u00e7\u00e3o:</p>
-        <div style="background-color: #f0f9ff; padding: 20px; text-align: center; margin: 20px 0; border: 2px dashed #002d62;">
-            <h1 style="margin: 0; color: #002d62; letter-spacing: 5px; font-size: 2.5em;">${safeToken}</h1>
-            <p style="margin: 5px 0 0 0;">ID: <b>${safeId}</b></p>
-        </div>
-        <p style="color: #be123c; font-size: 0.9em;">
-            \u26a0\ufe0f Apresente-se \u00e0 mesa para liberar seu voto.
-        </p>
-    </div>
-  `;
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Código de Votação - Assembleia</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; color: #1e293b;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #f1f5f9; padding: 28px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width: 580px; background-color: #ffffff; border-radius: 12px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);">
+          
+          <!-- Cabeçalho -->
+          <tr>
+            <td style="background-color: #002d62; padding: 24px 28px; text-align: left; border-bottom: 4px solid #d97706;">
+              <div style="font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #fbbf24; margin-bottom: 4px;">
+                Credenciamento Oficial
+              </div>
+              <h1 style="margin: 0; font-size: 21px; font-weight: 700; color: #ffffff; line-height: 1.3;">
+                Assembleia Regional
+              </h1>
+            </td>
+          </tr>
+
+          <!-- Corpo -->
+          <tr>
+            <td style="padding: 28px;">
+              <p style="margin: 0 0 12px 0; font-size: 16px; line-height: 1.5; color: #0f172a;">
+                Olá, <strong>${safeName}</strong>!
+              </p>
+              <p style="margin: 0 0 22px 0; font-size: 15px; line-height: 1.6; color: #475569;">
+                Seu credenciamento foi registrado. Utilize o código abaixo para acessar o sistema de votação durante a assembleia:
+              </p>
+
+              <!-- Caixa do Token -->
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #f8fafc; border: 1.5px dashed #002d62; border-radius: 10px; margin-bottom: 22px;">
+                <tr>
+                  <td align="center" style="padding: 22px 16px;">
+                    <div style="font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #64748b; margin-bottom: 8px;">
+                      Código de Acesso
+                    </div>
+                    <div style="font-size: 32px; font-weight: 800; letter-spacing: 6px; color: #002d62; font-family: 'Courier New', Courier, monospace; line-height: 1.2;">
+                      ${safeToken}
+                    </div>
+                    <div style="margin-top: 12px; display: inline-block; background-color: #e2e8f0; color: #1e293b; font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 999px;">
+                      ID do Delegado: ${safeId}
+                    </div>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Aviso de liberação -->
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #fff1f2; border-left: 4px solid #be123c; border-radius: 6px;">
+                <tr>
+                  <td style="padding: 14px 16px; font-size: 13.5px; line-height: 1.5; color: #881337;">
+                    <strong>Atenção:</strong> Apresente-se à mesa credenciadora para realizar o check-in e liberar o seu voto.
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Rodapé -->
+          <tr>
+            <td style="background-color: #f8fafc; padding: 16px 28px; border-top: 1px solid #e2e8f0; text-align: center; font-size: 12px; line-height: 1.5; color: #64748b;">
+              Este código é pessoal e intransferível. Não o compartilhe com outras pessoas.<br />
+              <span style="color: #94a3b8;">${safeFromName}</span>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+  `.trim();
+
+  const textContent = [
+    'Assembleia Regional - Código de Votação',
+    '',
+    `Olá, ${nome}!`,
+    `Seu código de acesso para a votação: ${token}`,
+    `ID do Delegado: ${userId}`,
+    '',
+    'Atenção: Apresente-se à mesa para liberar seu voto.',
+    'Este código é pessoal e intransferível.',
+  ].join('\n');
 
   try {
     const response = await fetch('https://api.brevo.com/v3/smtp/email', {
@@ -47,8 +124,9 @@ async function enviarTokenEmail(destinatario, nome, token, userId) {
       body: JSON.stringify({
         sender: { name: MAIL_FROM_NAME, email: MAIL_FROM_EMAIL },
         to: [{ email: destinatario, name: nome }],
-        subject: 'Codigo de Votacao - Assembleia',
+        subject: 'Código de Votação - Assembleia',
         htmlContent: html,
+        textContent,
       }),
     });
 
