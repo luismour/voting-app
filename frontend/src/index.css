@@ -1,0 +1,189 @@
+@import 'tailwindcss';
+
+/* ---------- Tokens de marca (HEX extraídos do Manual de Identidade Visual da UEB, p. 22) ---------- */
+@theme {
+  --color-foresta: #00853e;
+  --color-broto: #c1cd22;
+  --color-sol: #fff200;
+  --color-agua: #00accd;
+  --color-estrela: #004a8d;
+  --color-foresta-700: #00702f; /* tom derivado (hover) */
+  --color-on-sol: #1b2a22;
+
+  --font-display: 'Zilla Slab', 'Roboto Slab', Georgia, serif;
+  --font-sans: 'Source Sans 3', Tahoma, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Courier New', monospace;
+
+  --radius-card: 1rem;
+  --radius-control: 0.75rem;
+
+  --animate-pop: pop 0.22s ease-out;
+  --animate-stamp: stamp 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  --animate-pulse-ring: pulse-ring 1.8s ease-out infinite;
+
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes stamp {
+    from { opacity: 0; transform: scale(1.7) rotate(-14deg); }
+    to { opacity: 1; transform: scale(1) rotate(-5deg); }
+  }
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 currentColor; opacity: 1; }
+    70%, 100% { box-shadow: 0 0 0 10px transparent; opacity: 0.9; }
+  }
+}
+
+/* ---------- Tokens semânticos (claro por padrão, escuro opcional) ---------- */
+:root {
+  color-scheme: light dark;
+  --canvas: #f6f4ec;
+  --surface: #ffffff;
+  --sunken: #eeeadc;
+  --line: #ddd8c6;
+  --line-strong: #b9b29b;
+  --ink: #1b2a22;
+  --ink-soft: #575a57; /* cor de texto padrão do manual para web */
+  --brand: #00853e;
+  --brand-hover: #00702f;
+  --on-brand: #ffffff;
+  --brand-text: #00702f;
+  --info: #004a8d;
+  --info-soft: #e3edf7;
+  --favor: #00703a;
+  --favor-soft: #e1f2e7;
+  --contra: #b3261e;
+  --contra-soft: #fbe7e4;
+  --abst: #555f6b;
+  --abst-soft: #e9ecef;
+  --danger: #b3261e;
+  --on-danger: #ffffff;
+  --focus: #004a8d;
+  --topo: #00853e;
+  --topo-opacity: 0.1;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #0d1713;
+    --surface: #14211b;
+    --sunken: #0a110e;
+    --line: #2a3b33;
+    --line-strong: #43584d;
+    --ink: #eef3ee;
+    --ink-soft: #aab8af;
+    --brand: #00853e;
+    --brand-hover: #009a47;
+    --on-brand: #ffffff;
+    --brand-text: #5fd48f;
+    --info: #7db4ee;
+    --info-soft: #0f2236;
+    --favor: #5fd48f;
+    --favor-soft: #10301f;
+    --contra: #ff8a80;
+    --contra-soft: #3a1714;
+    --abst: #b4bfca;
+    --abst-soft: #222b33;
+    --danger: #ff8a80;
+    --on-danger: #2a0a08;
+    --focus: #fff200;
+    --topo: #5fd48f;
+    --topo-opacity: 0.14;
+  }
+}
+
+/* Telão: variante de alto contraste, sempre escura (projeção em auditório) */
+.theme-telao {
+  color-scheme: dark;
+  --canvas: #00264d;
+  --surface: #003566;
+  --sunken: #001d3a;
+  --line: #2a5d94;
+  --line-strong: #5b8cc0;
+  --ink: #ffffff;
+  --ink-soft: #d3e0ef;
+  --brand: #4ee08f;
+  --brand-hover: #4ee08f;
+  --on-brand: #00264d;
+  --brand-text: #fff200;
+  --info: #9ccaff;
+  --info-soft: #0a3d73;
+  --favor: #4ee08f;
+  --favor-soft: #0b4a33;
+  --contra: #ff8f84;
+  --contra-soft: #5a2020;
+  --abst: #d3e0ef;
+  --abst-soft: #1b4a7a;
+  --focus: #fff200;
+  --topo: #9ccaff;
+  --topo-opacity: 0.12;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-on-brand: var(--on-brand);
+  --color-brand-text: var(--brand-text);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-favor: var(--favor);
+  --color-favor-soft: var(--favor-soft);
+  --color-contra: var(--contra);
+  --color-contra-soft: var(--contra-soft);
+  --color-abst: var(--abst);
+  --color-abst-soft: var(--abst-soft);
+  --color-danger: var(--danger);
+  --color-on-danger: var(--on-danger);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: env(safe-area-inset-top, 0px);
+  }
+  body {
+    font-family: var(--font-sans);
+    background: var(--canvas);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  button,
+  [role='button'],
+  label[for] {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+}
+
+/* Mapa topográfico (apoio gráfico decorativo, não é a marca) */
+.topo {
+  background-color: var(--topo);
+  opacity: var(--topo-opacity);
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 300' fill='none' stroke='black' stroke-width='1.4'><g transform='rotate(-12 620 110)'><ellipse cx='620' cy='110' rx='40' ry='22'/><ellipse cx='620' cy='110' rx='80' ry='46'/><ellipse cx='620' cy='110' rx='122' ry='72'/><ellipse cx='620' cy='110' rx='166' ry='100'/><ellipse cx='620' cy='110' rx='212' ry='130'/><ellipse cx='620' cy='110' rx='260' ry='162'/></g><g transform='rotate(18 120 250)'><ellipse cx='120' cy='250' rx='36' ry='20'/><ellipse cx='120' cy='250' rx='76' ry='44'/><ellipse cx='120' cy='250' rx='120' ry='70'/><ellipse cx='120' cy='250' rx='168' ry='98'/></g></svg>") center / cover no-repeat;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 300' fill='none' stroke='black' stroke-width='1.4'><g transform='rotate(-12 620 110)'><ellipse cx='620' cy='110' rx='40' ry='22'/><ellipse cx='620' cy='110' rx='80' ry='46'/><ellipse cx='620' cy='110' rx='122' ry='72'/><ellipse cx='620' cy='110' rx='166' ry='100'/><ellipse cx='620' cy='110' rx='212' ry='130'/><ellipse cx='620' cy='110' rx='260' ry='162'/></g><g transform='rotate(18 120 250)'><ellipse cx='120' cy='250' rx='36' ry='20'/><ellipse cx='120' cy='250' rx='76' ry='44'/><ellipse cx='120' cy='250' rx='120' ry='70'/><ellipse cx='120' cy='250' rx='168' ry='98'/></g></svg>") center / cover no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
