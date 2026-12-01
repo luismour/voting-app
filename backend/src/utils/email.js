@@ -1,21 +1,6 @@
-const nodemailer = require('nodemailer');
-
-const MAIL_USERNAME = process.env.MAIL_USERNAME || '';
-const MAIL_PASSWORD = process.env.MAIL_PASSWORD || '';
-const MAIL_SERVER = process.env.MAIL_SERVER || 'smtp.gmail.com';
-const MAIL_PORT = parseInt(process.env.MAIL_PORT || '587', 10);
+const BREVO_API_KEY = process.env.BREVO_API_KEY || '';
+const MAIL_FROM_EMAIL = process.env.MAIL_FROM_EMAIL || process.env.MAIL_USERNAME || '';
 const MAIL_FROM_NAME = process.env.MAIL_FROM_NAME || 'Assembleia';
-
-const transporter = nodemailer.createTransport({
-  host: MAIL_SERVER,
-  port: MAIL_PORT,
-  secure: MAIL_PORT === 465,
-  auth: MAIL_USERNAME ? { user: MAIL_USERNAME, pass: MAIL_PASSWORD } : undefined,
-  // Certificate verification is intentionally left ON (the Node default).
-  // The original Python version disabled hostname/certificate checks
-  // (verify_mode = CERT_NONE), which allowed a man-in-the-middle to
-  // intercept delegate access tokens sent by email. Do not disable this.
-});
 
 function escapeHtml(str) {
   return String(str)
@@ -27,6 +12,11 @@ function escapeHtml(str) {
 }
 
 async function enviarTokenEmail(destinatario, nome, token, userId) {
+  if (!BREVO_API_KEY || !MAIL_FROM_EMAIL) {
+    console.error('Falha ao enviar email: BREVO_API_KEY ou MAIL_FROM_EMAIL não configurados.');
+    return;
+  }
+
   const safeName = escapeHtml(nome);
   const safeToken = escapeHtml(token);
   const safeId = escapeHtml(userId);
@@ -47,16 +37,28 @@ async function enviarTokenEmail(destinatario, nome, token, userId) {
   `;
 
   try {
-    await transporter.sendMail({
-      from: `"${MAIL_FROM_NAME}" <${MAIL_USERNAME}>`,
-      to: destinatario,
-      subject: 'Codigo de Votacao - Assembleia',
-      html,
+    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        accept: 'application/json',
+        'api-key': BREVO_API_KEY,
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({
+        sender: { name: MAIL_FROM_NAME, email: MAIL_FROM_EMAIL },
+        to: [{ email: destinatario, name: nome }],
+        subject: 'Codigo de Votacao - Assembleia',
+        htmlContent: html,
+      }),
     });
+
+    if (!response.ok) {
+      const errorBody = await response.text();
+      throw new Error(`HTTP ${response.status}: ${errorBody}`);
+    }
+
     console.log(`Email enviado para ${destinatario}`);
   } catch (err) {
-    // Matches the original's "log and continue" behavior so a mail outage
-    // doesn't block registration - but we never swallow this silently.
     console.error(`Falha ao enviar email para ${destinatario}:`, err.message);
   }
 }
