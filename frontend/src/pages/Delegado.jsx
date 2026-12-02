@@ -378,7 +378,7 @@ export default function Delegado() {
           <EmptyState
             icon={Tent}
             title="Aguardando próxima pauta"
-            description={`Fique nesta tela. Ela atualiza sozinha quando a mesa abrir a próxima votação${user.evento?.titulo ? ` de “${user.evento.titulo}”` : }.`}
+            description={`Fique nesta tela. Ela atualiza sozinha quando a mesa abrir a próxima votação${user.evento?.titulo ? ` de “${user.evento.titulo}”` : ""}.`}
           />
         )}
 
