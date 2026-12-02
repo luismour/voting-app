@@ -24,13 +24,12 @@ const Usuario = sequelize.define(
   'Usuario',
   {
     id: { type: DataTypes.STRING, primaryKey: true },
-    token: { type: DataTypes.STRING, unique: true },
     nome: { type: DataTypes.STRING },
     grupo: { type: DataTypes.STRING },
     cpf: { type: DataTypes.STRING },
     email: { type: DataTypes.STRING },
-    checkin: { type: DataTypes.BOOLEAN, defaultValue: false },
-    last_seen: { type: DataTypes.DATE, allowNull: true },
+    // token, checkin e last_seen agora vivem em Participacao (um conjunto por evento).
+    // As colunas antigas continuam existindo em bancos legados (ver migrations/participacoes.js).
   },
   { tableName: 'usuarios', timestamps: false }
 );
@@ -60,6 +59,33 @@ const Voto = sequelize.define(
   { tableName: 'votos', timestamps: false }
 );
 
+// Participação = vínculo de uma pessoa (Usuario) a um evento (Assembleia).
+// Token, check-in e presença (last_seen) são ISOLADOS por evento.
+const Participacao = sequelize.define(
+  'Participacao',
+  {
+    id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
+    assembleia_id: { type: DataTypes.STRING, allowNull: false },
+    usuario_id: { type: DataTypes.STRING, allowNull: false },
+    token: { type: DataTypes.STRING, allowNull: false, unique: true },
+    checkin: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+    checkin_em: { type: DataTypes.DATE, allowNull: true },
+    last_seen: { type: DataTypes.DATE, allowNull: true },
+    criado_em: { type: DataTypes.DATE, allowNull: false, defaultValue: DataTypes.NOW },
+  },
+  {
+    tableName: 'participacoes',
+    timestamps: false,
+    indexes: [{ unique: true, fields: ['assembleia_id', 'usuario_id'], name: 'participacoes_evento_usuario_uq' }],
+  }
+);
+
+Assembleia.hasMany(Participacao, { foreignKey: 'assembleia_id' });
+Participacao.belongsTo(Assembleia, { foreignKey: 'assembleia_id' });
+
+Usuario.hasMany(Participacao, { foreignKey: 'usuario_id' });
+Participacao.belongsTo(Usuario, { foreignKey: 'usuario_id' });
+
 Assembleia.hasMany(Pauta, { foreignKey: 'assembleia_id' });
 Pauta.belongsTo(Assembleia, { foreignKey: 'assembleia_id' });
 
@@ -69,4 +95,4 @@ Voto.belongsTo(Pauta, { foreignKey: 'pauta_id' });
 Usuario.hasMany(Voto, { foreignKey: 'usuario_id' });
 Voto.belongsTo(Usuario, { foreignKey: 'usuario_id' });
 
-module.exports = { sequelize, Admin, Assembleia, Usuario, Pauta, Voto };
+module.exports = { sequelize, Admin, Assembleia, Usuario, Participacao, Pauta, Voto };

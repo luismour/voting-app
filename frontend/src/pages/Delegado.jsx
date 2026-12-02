@@ -354,7 +354,7 @@ export default function Delegado() {
 
   return (
     <PageShell
-      subtitle={`Grupo ${user.grupo}`}
+      subtitle={user.evento?.titulo ? `${user.evento.titulo} · Grupo ${user.grupo}` : `Grupo ${user.grupo}`}
       headerRight={
         <Button variant="ghost" size="sm" onClick={handleLogout} icon={LogOut}>
           Sair
@@ -378,7 +378,7 @@ export default function Delegado() {
           <EmptyState
             icon={Tent}
             title="Aguardando próxima pauta"
-            description="Fique nesta tela. Ela atualiza sozinha quando a mesa abrir a próxima votação."
+            description={`Fique nesta tela. Ela atualiza sozinha quando a mesa abrir a próxima votação${user.evento?.titulo ? ` de “${user.evento.titulo}”` : }.`}
           />
         )}
 

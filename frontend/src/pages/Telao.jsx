@@ -3,6 +3,9 @@ import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Gavel, Trophy, Hourglass, Check, X, Equal, Ban, WifiOff, Compass, Radio } from 'lucide-react';
 import client from '../api/client';
+
+// /telao?evento=<id> mostra um evento específico; sem o parâmetro, usa o evento padrão (ativo).
+const EVENTO_ID = new URLSearchParams(window.location.search).get('evento');
 import { BrandMark } from '../components/Brand';
 import Trail from '../components/Trail';
 import AnimatedNumber from '../components/AnimatedNumber';
@@ -92,7 +95,7 @@ export default function Telao() {
     let active = true;
     async function poll() {
       try {
-        const { data: d } = await client.get('/telao-dados');
+        const { data: d } = await client.get('/telao-dados', { params: EVENTO_ID ? { assembleia_id: EVENTO_ID } : undefined });
         if (active) {
           setData(d);
           setStale(false);

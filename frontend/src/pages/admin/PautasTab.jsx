@@ -98,7 +98,7 @@ function PautaCard({ p, onStatus, onDelete }) {
   );
 }
 
-export default function PautasTab() {
+export default function PautasTab({ assembleiaId }) {
   const [dados, setDados] = useState({ pautas: [], assembleia: '' });
   const [form, setForm] = useState({ titulo: '', tipo: 'SIMPLES', candidatos: '', max_escolhas: 1 });
   const [filtro, setFiltro] = useState('TODAS');
@@ -108,7 +108,7 @@ export default function PautasTab() {
   const run = useAction();
 
   const { reload, error: loadError, loaded } = useLoader(async () => {
-    const { data } = await client.get('/dados-admin');
+    const { data } = await client.get('/dados-admin', { params: { assembleia_id: assembleiaId } });
     setDados({ pautas: data.pautas || [], assembleia: data.assembleia || '' });
   }, 5000);
 
@@ -118,6 +118,7 @@ export default function PautasTab() {
     setSaving(true);
     try {
       await client.post('/pautas', {
+        assembleia_id: assembleiaId,
         titulo: form.titulo,
         tipo: form.tipo,
         max_escolhas: Number(form.max_escolhas),

@@ -114,3 +114,13 @@ under high login volume.
 - Add structured logging/audit trail for admin actions (create/delete
   delegates, open/close votes) if you need an audit record.
 - Add automated tests (none were in the original repo either).
+
+## Eventos e participações (token e check-in por evento)
+
+Cada evento (assembleia ou fórum) tem seus próprios participantes. A tabela `participacoes` liga uma pessoa (`usuarios`) a um evento (`assembleias`) e guarda **`token`, `checkin`, `checkin_em` e `last_seen` daquele evento**.
+
+- A mesma pessoa pode estar em vários eventos, com um token diferente em cada um.
+- Check-in, login e voto valem só para o evento do token. Votar numa pauta de outro evento retorna 403.
+- O painel tem um seletor **Evento em foco** (Pautas, Grupos, Exportar) e a aba Grupos permite adicionar, **vincular pessoas já cadastradas** e reenviar o código por e-mail.
+- Links úteis: `/cadastro?evento=<id>` (autocadastro de um evento) e `/telao?evento=<id>` (telão de um evento). Sem o parâmetro, valem o evento padrão (o "ativo").
+- Migração automática no primeiro start: veja `backend/src/migrations/participacoes.js`.

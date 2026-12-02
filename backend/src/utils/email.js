@@ -11,11 +11,25 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
-async function enviarTokenEmail(destinatario, nome, token, userId) {
+// Remove quebras de linha/caracteres de controle (usado no assunto e no texto puro).
+function limparLinha(str) {
+  return String(str).replace(/[\u0000-\u001f\u007f]+/g, ' ').trim();
+}
+
+/**
+ * Envia o código de acesso de UM evento.
+ * `eventoNome` é opcional: se não for informado (chamadas antigas), o e-mail usa o texto genérico
+ * "Assembleia". Retorna true se o Brevo aceitou o envio, false caso contrário.
+ */
+async function enviarTokenEmail(destinatario, nome, token, userId, eventoNome) {
   if (!BREVO_API_KEY || !MAIL_FROM_EMAIL) {
     console.error('Falha ao enviar email: BREVO_API_KEY ou MAIL_FROM_EMAIL não configurados.');
-    return;
+    return false;
   }
+
+  const evento = eventoNome ? limparLinha(eventoNome).slice(0, 200) : '';
+  const tituloEvento = evento || 'Assembleia';
+  const safeEvento = escapeHtml(tituloEvento);
 
   const safeName = escapeHtml(nome);
   const safeToken = escapeHtml(token);
@@ -28,7 +42,7 @@ async function enviarTokenEmail(destinatario, nome, token, userId) {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Código de Votação - Assembleia</title>
+  <title>Código de Votação - ${safeEvento}</title>
 </head>
 <body style="margin: 0; padding: 0; background-color: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; color: #1e293b;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #f1f5f9; padding: 28px 12px;">
@@ -43,7 +57,7 @@ async function enviarTokenEmail(destinatario, nome, token, userId) {
                 Credenciamento Oficial
               </div>
               <h1 style="margin: 0; font-size: 21px; font-weight: 700; color: #ffffff; line-height: 1.3;">
-                Assembleia Regional
+                ${safeEvento}
               </h1>
             </td>
           </tr>
@@ -55,7 +69,11 @@ async function enviarTokenEmail(destinatario, nome, token, userId) {
                 Olá, <strong>${safeName}</strong>!
               </p>
               <p style="margin: 0 0 22px 0; font-size: 15px; line-height: 1.6; color: #475569;">
-                Seu credenciamento foi registrado. Utilize o código abaixo para acessar o sistema de votação durante a assembleia:
+                ${
+                  evento
+                    ? `Seu credenciamento no evento <strong>${safeEvento}</strong> foi registrado. Utilize o código abaixo para acessar o sistema de votação <strong>deste evento</strong>:`
+                    : 'Seu credenciamento foi registrado. Utilize o código abaixo para acessar o sistema de votação durante a assembleia:'
+                }
               </p>
 
               <!-- Caixa do Token -->
@@ -63,7 +81,7 @@ async function enviarTokenEmail(destinatario, nome, token, userId) {
                 <tr>
                   <td align="center" style="padding: 22px 16px;">
                     <div style="font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #64748b; margin-bottom: 8px;">
-                      Código de Acesso
+                      Código de Acesso${evento ? ` &middot; ${safeEvento}` : ''}
                     </div>
                     <div style="font-size: 32px; font-weight: 800; letter-spacing: 6px; color: #002d62; font-family: 'Courier New', Courier, monospace; line-height: 1.2;">
                       ${safeToken}
@@ -79,7 +97,11 @@ async function enviarTokenEmail(destinatario, nome, token, userId) {
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #fff1f2; border-left: 4px solid #be123c; border-radius: 6px;">
                 <tr>
                   <td style="padding: 14px 16px; font-size: 13.5px; line-height: 1.5; color: #881337;">
-                    <strong>Atenção:</strong> Apresente-se à mesa credenciadora para realizar o check-in e liberar o seu voto.
+                    <strong>Atenção:</strong> Apresente-se à mesa credenciadora para realizar o check-in e liberar o seu voto.${
+                      evento
+                        ? ` Este código e a liberação na mesa valem <strong>somente para o evento ${safeEvento}</strong>. Em outros eventos você receberá um código diferente.`
+                        : ''
+                    }
                   </td>
                 </tr>
               </table>
@@ -103,15 +125,19 @@ async function enviarTokenEmail(destinatario, nome, token, userId) {
   `.trim();
 
   const textContent = [
-    'Assembleia Regional - Código de Votação',
+    `${tituloEvento} - Código de Votação`,
     '',
-    `Olá, ${nome}!`,
+    `Olá, ${limparLinha(nome)}!`,
+    evento ? `Evento: ${evento}` : null,
     `Seu código de acesso para a votação: ${token}`,
     `ID do Delegado: ${userId}`,
     '',
     'Atenção: Apresente-se à mesa para liberar seu voto.',
+    evento ? `Este código e a liberação na mesa valem somente para o evento "${evento}".` : null,
     'Este código é pessoal e intransferível.',
-  ].join('\n');
+  ]
+    .filter((linha) => linha !== null)
+    .join('\n');
 
   try {
     const response = await fetch('https://api.brevo.com/v3/smtp/email', {
@@ -124,7 +150,7 @@ async function enviarTokenEmail(destinatario, nome, token, userId) {
       body: JSON.stringify({
         sender: { name: MAIL_FROM_NAME, email: MAIL_FROM_EMAIL },
         to: [{ email: destinatario, name: nome }],
-        subject: 'Código de Votação - Assembleia',
+        subject: `Código de Votação - ${tituloEvento}`,
         htmlContent: html,
         textContent,
       }),
@@ -136,8 +162,10 @@ async function enviarTokenEmail(destinatario, nome, token, userId) {
     }
 
     console.log(`Email enviado para ${destinatario}`);
+    return true;
   } catch (err) {
     console.error(`Falha ao enviar email para ${destinatario}:`, err.message);
+    return false;
   }
 }
 

@@ -9,6 +9,7 @@ const { sequelize, Admin } = require('./models');
 const { generalApiLimiter } = require('./middleware/rateLimiters');
 const adminRoutes = require('./routes/admin');
 const delegadoRoutes = require('./routes/delegado');
+const { migrarParaParticipacoes } = require('./migrations/participacoes');
 
 const PORT = process.env.PORT || 8000;
 const isProduction = process.env.NODE_ENV === 'production';
@@ -69,7 +70,8 @@ async function bootstrapAdmin() {
 
 async function start() {
   await sequelize.authenticate();
-  await sequelize.sync(); // creates tables if they don't exist yet
+  await sequelize.sync(); // creates tables if they don't exist yet (inclui `participacoes`)
+  await migrarParaParticipacoes(); // move token/check-in legados para participações por evento
   await bootstrapAdmin();
   app.listen(PORT, () => console.log(`API listening on port ${PORT}`));
 }
