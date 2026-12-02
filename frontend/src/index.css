@@ -93,31 +93,30 @@
   }
 }
 
-/* Telão: variante de alto contraste, sempre escura (projeção em auditório) */
 .theme-telao {
-  color-scheme: dark;
-  --canvas: #00264d;
-  --surface: #003566;
-  --sunken: #001d3a;
-  --line: #2a5d94;
-  --line-strong: #5b8cc0;
-  --ink: #ffffff;
-  --ink-soft: #d3e0ef;
-  --brand: #4ee08f;
-  --brand-hover: #4ee08f;
-  --on-brand: #00264d;
-  --brand-text: #fff200;
-  --info: #9ccaff;
-  --info-soft: #0a3d73;
-  --favor: #4ee08f;
-  --favor-soft: #0b4a33;
-  --contra: #ff8f84;
-  --contra-soft: #5a2020;
-  --abst: #d3e0ef;
-  --abst-soft: #1b4a7a;
-  --focus: #fff200;
-  --topo: #9ccaff;
-  --topo-opacity: 0.12;
+  color-scheme: light;
+  --canvas: #ffffff;
+  --surface: #f4f6f3;
+  --sunken: #e6ebe4;
+  --line: #cdd5ca;
+  --line-strong: #8b9788;
+  --ink: #0b1a12;
+  --ink-soft: #3b4840;
+  --brand: #00853e;
+  --brand-hover: #00702f;
+  --on-brand: #ffffff;
+  --brand-text: #00702f;
+  --info: #004a8d;
+  --info-soft: #e3edf7;
+  --favor: #00703a;
+  --favor-soft: #e1f2e7;
+  --contra: #b3261e;
+  --contra-soft: #fbe7e4;
+  --abst: #44505a;
+  --abst-soft: #e9ecef;
+  --focus: #004a8d;
+  --topo: #00853e;
+  --topo-opacity: 0.07;
 }
 
 @theme inline {
